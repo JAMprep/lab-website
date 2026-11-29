@@ -8,6 +8,8 @@ Almost everything you will want to change is in [`assets/data.js`](assets/data.j
 
 Entries with `sample: true` are placeholders and show a dashed "Sample" tag on the site. Replace them with real content and remove the flag.
 
+News cards get an artwork picked by position; set `art` and `hue` on a news entry to choose one.
+
 Longer prose (hero text, mission, principles) is in the HTML pages themselves.
 
 | File | Page |

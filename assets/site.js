@@ -18,7 +18,7 @@
   /* ---------- Header and footer ---------- */
   var LOGO =
     '<svg viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1">' +
-    '<stop offset="0" stop-color="#2a55f5"/><stop offset="1" stop-color="#b14cf0"/></linearGradient></defs>' +
+    '<stop offset="0" stop-color="#3b6bff"/><stop offset="1" stop-color="#2e96ff"/></linearGradient></defs>' +
     '<rect width="32" height="32" rx="9" fill="url(#lg)"/>' +
     '<path d="M6 21c3.2 0 3.2-10 6.6-10s3.4 10 6.8 10 3.4-10 6.6-10" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></svg>';
   var PAGES = [["research.html", "Research"], ["publications.html", "Publications"], ["about.html", "About"]];
@@ -35,13 +35,21 @@
       PAGES.map(function (p) {
         return '<a href="' + p[0] + '"' + (p[0] === here ? ' aria-current="page"' : "") + ">" + p[1] + "</a>";
       }).join("") +
-      '<a class="btn btn--primary" href="' + esc(contactHref) + '">Get in touch</a></nav></div>';
+      '<div class="nav-actions">' +
+      (D.email ? '<a class="btn btn--tonal" href="' + esc(D.github) + '">GitHub</a>' : "") +
+      '<a class="btn btn--primary" href="' + esc(contactHref) + '">Get in touch</a></div></nav></div>';
     var toggle = $(".nav-toggle", header), nav = $(".nav", header);
     toggle.addEventListener("click", function () {
       var open = nav.classList.toggle("is-open");
       toggle.setAttribute("aria-expanded", open);
     });
-    var onScroll = function () { header.classList.toggle("is-scrolled", window.scrollY > 8); };
+    var overHero = document.body.hasAttribute("data-hero");
+    var onScroll = function () {
+      var y = window.scrollY;
+      header.classList.toggle("is-scrolled", y > 8);
+      // Stay transparent until the hero has almost scrolled out from under the header.
+      header.classList.toggle("is-over", overHero && y < window.innerHeight * 0.7);
+    };
     window.addEventListener("scroll", onScroll, { passive: true });
     onScroll();
   }
@@ -50,16 +58,18 @@
   if (footer) {
     footer.className = "site-footer";
     footer.innerHTML =
-      '<div class="wrap"><div class="cols"><div><a class="brand" href="index.html">' + LOGO +
-      "<span>Matcom <span>Research</span></span></a>" +
-      '<p class="blurb">Research at the meeting point of mathematics and computation.</p></div>' +
-      "<div><h4>Explore</h4><ul>" +
+      '<div class="wrap"><p class="tagline">Mathematics, computed.</p><div class="cols">' +
+      '<div><h4>Research</h4><ul style="grid-template-columns:repeat(auto-fit,minmax(240px,1fr))">' +
+      D.areas.map(function (a) { return '<li><a href="research.html#' + a.id + '">' + esc(a.name) + "</a></li>"; }).join("") +
+      "</ul></div><div><h4>Explore</h4><ul>" +
       PAGES.map(function (p) { return '<li><a href="' + p[0] + '">' + p[1] + "</a></li>"; }).join("") +
       "</ul></div><div><h4>Connect</h4><ul>" +
       '<li><a href="' + esc(D.github) + '">GitHub</a></li>' +
       (D.email ? '<li><a href="mailto:' + esc(D.email) + '">Email</a></li>' : "") +
-      '</ul></div></div><div class="legal"><span>© ' + new Date().getFullYear() + " " + esc(D.org) +
-      '</span><a href="#top">Back to top ↑</a></div></div>';
+      '</ul></div></div><div class="legal"><a class="brand" href="index.html">' + LOGO +
+      "<span>Matcom <span>Research</span></span></a>" +
+      '<div class="right"><span>© ' + new Date().getFullYear() + " " + esc(D.org) +
+      '</span><a href="#top">Back to top ↑</a></div></div></div>';
   }
   $$("[data-contact]").forEach(function (a) { a.href = contactHref; });
 
@@ -83,7 +93,7 @@
     c.scale(dpr, dpr);
     var g = c.createRadialGradient(w * 0.3, h * 0.2, 0, w * 0.5, h * 0.5, Math.max(w, h) * 0.9);
     g.addColorStop(0, "hsl(" + hue + " 70% 16%)");
-    g.addColorStop(1, "#050816");
+    g.addColorStop(1, "#121317");
     c.fillStyle = g; c.fillRect(0, 0, w, h);
     c.globalCompositeOperation = "lighter";
     var cx = w / 2, cy = h / 2, R = Math.min(w, h) * 0.42, r = rng(hue * 7 + type.length), i, j, t;
@@ -181,7 +191,7 @@
       w = canvas.clientWidth; h = canvas.clientHeight;
       canvas.width = w * dpr; canvas.height = h * dpr;
       c.setTransform(dpr, 0, 0, dpr, 0, 0);
-      c.fillStyle = "#050816"; c.fillRect(0, 0, w, h);
+      c.fillStyle = "#121317"; c.fillRect(0, 0, w, h);
       var n = Math.min(1400, Math.round(w * h * density));
       parts = [];
       for (var i = 0; i < n; i++) parts.push(spawn({}));
@@ -190,12 +200,12 @@
     function spawn(p) {
       p.x = Math.random() * w; p.y = Math.random() * h;
       p.life = 60 + Math.random() * 220;
-      p.hue = 205 + Math.random() * 110;
+      p.hue = 200 + Math.random() * 75;
       return p;
     }
     function step() {
       t += 0.0016;
-      c.fillStyle = "rgba(5,8,22,0.045)"; c.fillRect(0, 0, w, h);
+      c.fillStyle = "rgba(18,19,23,0.045)"; c.fillRect(0, 0, w, h);
       c.lineWidth = 1.1; c.lineCap = "round";
       for (var i = 0; i < parts.length; i++) {
         var p = parts[i];
@@ -230,23 +240,28 @@
   var el;
   if ((el = $("#highlights"))) {
     el.innerHTML = D.highlights.map(function (x) {
-      return '<a class="card reveal" href="' + esc(x.href) + '">' + art(x) +
-        '<div><div class="meta"><span class="tag">' + esc(x.kicker) + "</span>" + sampleTag(x) + "</div>" +
-        "<h3>" + esc(x.title) + "</h3><p>" + esc(x.text) + '</p><span class="link">Read more ' + ARROW + "</span></div></a>";
+      return '<a class="slide" href="' + esc(x.href) + '">' + art(x) +
+        '<div class="body"><div class="meta"><span>' + esc(x.kicker) + "</span>" + sampleTag(x) + "</div>" +
+        "<h3>" + esc(x.title) + "</h3><p>" + esc(x.text) + '</p><span class="btn btn--light">Learn more</span></div></a>';
     }).join("");
   }
 
   if ((el = $("#areas"))) {
     el.innerHTML = D.areas.map(function (a, i) {
-      return '<a class="area-card reveal" href="research.html#' + a.id + '"><span class="num">0' + (i + 1) + "</span>" +
-        "<h3>" + esc(a.name) + "</h3><p>" + esc(a.short) + '</p><span class="link">Explore ' + ARROW + "</span></a>";
+      return '<a class="area-card" href="research.html#' + a.id + '">' + art(a) +
+        '<div class="body"><span class="meta">0' + (i + 1) + "</span>" +
+        "<h3>" + esc(a.name) + "</h3><p>" + esc(a.short) + '</p><span class="link">Learn more ' + ARROW + "</span></div></a>";
     }).join("");
   }
 
   if ((el = $("#news"))) {
-    el.innerHTML = D.news.map(function (n) {
-      return '<a class="row reveal" href="' + esc(n.href) + '"><span class="when">' + fmtDate(n.date) + "</span>" +
-        "<h3>" + esc(n.title) + '</h3><span class="tags"><span class="tag">' + esc(n.tag) + "</span>" + sampleTag(n) + "</span></a>";
+    // News entries may set their own `art` and `hue`; otherwise one is picked by position.
+    var ARTS = ["lattice", "spiral", "lissajous", "rose", "waves", "attractor"];
+    el.innerHTML = D.news.map(function (n, i) {
+      var pic = { art: n.art || ARTS[i % ARTS.length], hue: n.hue != null ? n.hue : (212 + i * 58) % 360 };
+      return '<a class="news-card reveal" href="' + esc(n.href) + '">' + art(pic) +
+        '<div class="meta"><span>' + esc(n.tag) + '</span><span class="dot">' + fmtDate(n.date) + "</span>" + sampleTag(n) + "</div>" +
+        "<h3>" + esc(n.title) + '</h3><span class="link">Learn more ' + ARROW + "</span></a>";
     }).join("");
   }
 
@@ -292,6 +307,42 @@
   }
 
   mountArt(document);
+
+  /* ---------- Carousels ---------- */
+  $$("[data-carousel]").forEach(function (root) {
+    var track = $(".carousel-track", root);
+    var items = Array.prototype.slice.call(track.children), n = items.length;
+    if (n < 2) return;
+    var controls = document.createElement("div");
+    controls.className = "wrap carousel-controls";
+    controls.innerHTML = '<span class="count" aria-live="polite"></span><div class="buttons">' +
+      '<button class="round" type="button" aria-label="Previous">←</button>' +
+      '<button class="round" type="button" aria-label="Next">→</button></div>';
+    root.appendChild(controls);
+    var count = $(".count", controls), btns = $$(".round", controls), idx = 0;
+    var offset = function (i) { return items[i].offsetLeft - items[0].offsetLeft; };
+    var update = function () {
+      var x = track.scrollLeft, max = track.scrollWidth - track.clientWidth, best = Infinity;
+      items.forEach(function (_, i) { var d = Math.abs(offset(i) - x); if (d < best) { best = d; idx = i; } });
+      var atEnd = x >= max - 2;
+      if (atEnd && max > 0) idx = n - 1;
+      count.textContent = (idx + 1) + " / " + n;
+      btns[0].disabled = x <= 2;
+      btns[1].disabled = atEnd;
+    };
+    var go = function (dir) {
+      // From the clamped end position, step back to the last card that can actually snap.
+      var x = track.scrollLeft, target = idx + dir;
+      if (dir < 0) { target = 0; for (var i = n - 1; i >= 0; i--) if (offset(i) < x - 2) { target = i; break; } }
+      target = Math.max(0, Math.min(n - 1, target));
+      track.scrollTo({ left: offset(target), behavior: reduced ? "auto" : "smooth" });
+    };
+    btns[0].addEventListener("click", function () { go(-1); });
+    btns[1].addEventListener("click", function () { go(1); });
+    track.addEventListener("scroll", update, { passive: true });
+    window.addEventListener("resize", update);
+    update();
+  });
 
   /* ---------- Reveal on scroll ---------- */
   var reveals = $$(".reveal");
