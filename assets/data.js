@@ -5,7 +5,7 @@
  */
 window.MATCOM = {
   org: "Matcom Research",
-  github: "https://github.com/JAMprep",
+  github: "https://github.com/matcomres",
   email: "", // e.g. "hello@example.org" — when set, contact buttons become mailto links
 
   // art: rose | lissajous | attractor | waves | spiral | lattice     hue: 0-360
